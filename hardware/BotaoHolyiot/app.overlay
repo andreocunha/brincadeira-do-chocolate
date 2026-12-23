@@ -1,0 +1,58 @@
+/* O firmware ocupa a flash desde o início, sem bootloader. */
+#include <zephyr/dt-bindings/adc/nrf-saadc.h>
+
+/ {
+	chosen {
+		zephyr,code-partition = &app_partition;
+		zephyr,settings-partition = &storage_partition;
+	};
+
+	zephyr,user {
+		io-channels = <&adc 0>;
+	};
+};
+
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&flash0 {
+	partitions {
+		app_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "app";
+			reg = <0x00000000 0x0002d000>;
+		};
+
+		storage_partition: partition@2d000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x0002d000 0x00003000>;
+		};
+	};
+};
+
+/* O evento PORT consome bem menos que um canal GPIOTE enquanto espera. */
+&gpio0 {
+	sense-edge-mask = <0xffffffff>;
+};
+
+&spi0 {
+	status = "disabled";
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* VDD com ganho 1/6 e referência de 0,6 V: escala de 3,6 V. */
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_VDD>;
+		zephyr,resolution = <12>;
+	};
+};

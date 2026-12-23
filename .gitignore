@@ -1,0 +1,16 @@
+node_modules/
+.env*
+.DS_Store
+*.log
+*.zip
+
+# Dados da partida e nomes reais da família
+.data/
+familia.txt
+
+# Gerado por `npm run preview` com a lista de nomes em uso
+Previa.html
+
+# Arquivos antigos, só no computador
+Roleta do Chocolate.html
+Zoom-da-roleta.png

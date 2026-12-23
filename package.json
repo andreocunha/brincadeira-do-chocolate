@@ -1,0 +1,9 @@
+{
+  "name": "roleta-do-chocolate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.14.0 <25"},
+  "scripts": {"start": "node server.js", "rede": "node server.js --rede", "preview": "node preview.js", "pretest": "node preview.js", "test": "node --test"},
+  "dependencies": {"pg": "8.23.1"}
+}

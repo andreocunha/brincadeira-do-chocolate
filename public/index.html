@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05251d">
+  <title>Brincadeira do Chocolate</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="back" aria-hidden="true"></canvas>
+<canvas id="wheel" role="img" aria-label="Roleta"></canvas>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></symbol>
+  <symbol id="angel" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="4.1" ry="1.8"/><path d="M12 19Q11 12 1 10q1 9 11 9Q13 12 23 10q-1 9-11 9Z"/></symbol>
+</svg>
+<main>
+  <section id="stage">
+    <div class="tools">
+      <span id="connection" hidden>Reconectando…</span>
+      <button id="view" hidden>Ver público</button>
+      <button class="icon" id="mute" title="Ativar som" aria-label="Ativar som"><svg><use href="#silent"/></svg></button>
+    </div>
+    <header>
+      <div class="trim"><i></i>✦<i></i></div>
+      <h1>Brincadeira do <em>Chocolate</em></h1>
+      <div id="stats" hidden>
+        <svg><use href="#group"/></svg><span id="active"></span>
+        <b>✦</b><svg><use href="#angel"/></svg><span id="angels"></span>
+        <b>✦</b><span id="pot"></span>
+      </div>
+    </header>
+    <div id="arena">
+      <div id="springLabel" hidden></div>
+      <div id="result" hidden aria-live="polite"><small id="intro"></small><strong id="chosen"></strong><span id="detail"></span></div>
+    </div>
+    <div id="notice" aria-live="polite"></div>
+    <section class="history">
+      <h2><i></i>Já saíram <span id="count">0</span><i></i></h2>
+      <ol id="out"></ol>
+      <p id="empty">Aguardando o primeiro sorteio</p>
+    </section>
+  </section>
+  <aside hidden>
+    <div class="row"><h2>Organizador</h2><button class="link" id="logout" hidden>Sair</button></div>
+    <form id="login">
+      <label for="password">Senha do painel</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button class="primary">Entrar</button>
+    </form>
+    <p role="status" id="message"></p>
+    <div id="controls" hidden>
+      <button id="spinWheel" class="primary">Jogar com a roleta na tela</button>
+      <button id="spin">Jogar só com o botão</button>
+      <button id="tryButton" class="link">Testar botão Bluetooth</button>
+      <div class="row actions"><button id="undo">Desfazer</button><button id="restart">Recomeçar</button></div>
+      <form id="setup">
+        <div class="row"><label for="stake">Por pessoa (R$)</label>
+          <input id="stake" inputmode="decimal" required value="10,00" maxlength="15">
+        </div>
+        <output id="estimate" for="stake names"></output>
+        <div id="roster" hidden>
+          <label for="findPlayer">Corrigir ou remover</label>
+          <input id="findPlayer" type="search" placeholder="Buscar participante" autocomplete="off">
+          <div id="rows"></div>
+        </div>
+        <div class="row"><label id="namesLabel" for="names">Participantes</label><button id="clear" type="button" class="link">Limpar lista</button></div>
+        <button type="button" class="link" id="family">Usar lista da família</button>
+        <textarea id="names" rows="7" placeholder="Um nome por linha ou separado por vírgula"></textarea>
+        <div class="row">
+          <label for="quantity">Anjos restantes</label>
+          <div class="stepper"><button type="button" id="minus" aria-label="Remover Anjo">−</button><input type="number" id="quantity" min="0" required><button type="button" id="plus" aria-label="Adicionar Anjo">+</button></div>
+        </div>
+        <button id="save">Salvar alterações</button>
+        <button type="button" class="link" id="discard" hidden>Descartar alterações</button>
+      </form>
+      <p id="hint"></p>
+      <button id="sample" hidden>Experimentar frases</button>
+      <button id="copy">Copiar link público</button>
+    </div>
+    
+  </aside>
+</main>
+<dialog id="buttonTest" aria-labelledby="testTitle">
+  <div class="row"><strong id="testTitle">Teste do botão</strong><button class="link" id="closeTest">Fechar</button></div>
+  <p>Pareie <b>Botao Chocolate</b> nos ajustes Bluetooth do aparelho. Segure o botão e solte. A barra de espaço também funciona.</p>
+  <div class="announcement">
+    <small id="testStatus" role="status">Aguardando o primeiro aperto</small>
+    <strong id="testPower">—</strong>
+    <progress id="testGauge" aria-label="Força do botão" max="100" value="0"></progress>
+  </div>
+  <span>Aqui ninguém sai da roleta. Pode testar à vontade!</span>
+</dialog>
+<dialog id="samples">
+  <div class="row"><small id="sampleCount"></small><button class="link" id="dismiss">Fechar</button></div>
+  <p id="sampleContext"></p>
+  <div class="announcement" aria-live="polite"><small id="sampleIntro"></small><strong id="sampleName"></strong><span id="sampleDetail"></span></div>
+  <button id="nextPhrase" class="primary">Próxima frase</button>
+</dialog>
+<section id="remote" hidden aria-label="Controle do sorteio">
+  <p id="remoteStatus" aria-live="polite">Segure para carregar a mola</p>
+  <button id="launch" type="button" aria-label="Segure para carregar a mola e solte para lançar">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="55" stroke="#ffffff24"/>
+      <circle id="gauge" cx="60" cy="60" r="55" stroke="#ffdb77" pathLength="100" stroke-dasharray="100" stroke-dashoffset="80"/>
+    </svg>
+    <strong id="pressLabel">Segure</strong>
+    <span id="power">20%</span>
+  </button>
+  <p id="instruction">Solte para lançar</p>
+  <small>Para sair, use Voltar no navegador ou Esc</small>
+</section>
+<script type="module" src="/client.js"></script>
+</body>
+</html>
