@@ -309,7 +309,9 @@ window.addEventListener('blur',cancelInput);
 window.addEventListener('pagehide',cancelInput);
 window.addEventListener('hashchange',showMode);
 // O cartão é de cada aparelho: fecha no X, com um toque, no próximo aperto da mola ou sozinho.
-const CARD_DELAY=1500,CARD_MS=22000;
+// Quem organiza precisa do botão de volta logo. A tela da roleta segue o tempo do público.
+const CARD_DELAY=1500,CARD_MS=22000,ADMIN_CARD_MS=8000;
+const cardTime=()=>logged&&remoteMode()!=='roleta'?ADMIN_CARD_MS:CARD_MS;
 let cardTimer,cardKey='';
 function closeCard(){
   clearTimeout(cardTimer);
@@ -340,7 +342,9 @@ function reveal([pre,name,detail],figures,style=''){
   $('result').hidden=false;
   // A última mensagem fica na tela até alguém fechar.
   $('timer').hidden=style==='win';
-  if(style!=='win')cardTimer=setTimeout(closeCard,CARD_MS);
+  const time=cardTime();
+  $('timer').style.animationDuration=time+'ms';
+  if(style!=='win')cardTimer=setTimeout(closeCard,time);
 }
 function revealWinner(winner,loser){
   cardKey='fim:'+winner;

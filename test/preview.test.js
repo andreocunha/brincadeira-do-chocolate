@@ -27,17 +27,17 @@ async function preview(){
   const dom=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,element()]));
   dom.arena.clientWidth=390;
   const body=element(),events={},location={hash:''};
-  let now=0,frame,settle,fade;
+  let now=0,frame,settle,fade,fadeMs;
   const window={scrollX:0,scrollY:0,scrollTo(){},addEventListener(k,fn){events[k]=fn}};
   runInNewContext(script,{
     location,document:{body,documentElement:{clientWidth:390,clientHeight:844},getElementById:id=>dom[id],querySelector:element,createElement:element,addEventListener(){}},
     window,
     matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:390,innerHeight:844,
-    Date:{now:()=>now},performance:{now:()=>now},setTimeout:(fn,ms)=>{if(ms===22000)fade=fn;else settle=fn},clearTimeout(){},
+    Date:{now:()=>now},performance:{now:()=>now},setTimeout:(fn,ms)=>{if(ms===22000||ms===8000){fade=fn;fadeMs=ms}else settle=fn},clearTimeout(){},
     requestAnimationFrame:fn=>frame=fn,cancelAnimationFrame(){}
   });
   await tick();
-  return {dom,body,events,location,window,frame:()=>frame(),settle:()=>settle(),fade:()=>fade(),
+  return {dom,body,events,location,window,frame:()=>frame(),settle:()=>settle(),fade:()=>fade(),get fadeMs(){return fadeMs},
     get printCount(){return printCount},get now(){return now},set now(time){now=time}};
 }
 
@@ -61,6 +61,7 @@ test('no mesmo aparelho, o botão dá lugar à roda e volta para a próxima pess
   assert.equal(dom.result.hidden,false);
   app.now+=5200;settle();await tick();
   assert.equal(dom.result.hidden,false,'a mensagem continua depois do giro');
+  assert.equal(app.fadeMs,8000,'no controle, o botão volta mais cedo');
   dom.closeResult.onclick();
   assert.equal(dom.result.hidden,true);
   assert.equal(body.classList.watching,false);
@@ -155,6 +156,7 @@ test('a mensagem fecha sozinha depois de um tempo confortável de leitura',async
   app.now=20000;frame();
   assert.equal(dom.result.hidden,false);
   assert.equal(dom.scenes.children.length,1);
+  assert.equal(app.fadeMs,22000,'a tela da roleta segue o tempo do público');
   app.fade();
   assert.equal(dom.result.hidden,true);
 });

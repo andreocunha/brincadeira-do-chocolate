@@ -34,7 +34,7 @@ Para jogar, use **Jogar com a roleta na tela** ou **Jogar só com o botão** e m
 
 ## Mensagens
 
-Depois de cada giro, um cartão mostra a frase com uma cena que combina com ela. Ele fecha sozinho após 22 segundos, quando alguém começa a apertar a mola ou com um toque no **X**. O X vale só para aquele aparelho. O cartão de quem ganhou fica na tela até ser fechado e mostra também quem saiu por último.
+Depois de cada giro, um cartão mostra a frase com uma cena que combina com ela. Ele fecha sozinho após 22 segundos (8 no painel e no modo só com o botão), quando alguém começa a apertar a mola ou com um toque no **X**. O X vale só para aquele aparelho. O cartão de quem ganhou fica na tela até ser fechado e mostra também quem saiu por último.
 
 As cenas ficam em `public/img/`. O arquivo `frase-01.webp` é da primeira frase de `public/phrases.js`, e assim por diante.
 
