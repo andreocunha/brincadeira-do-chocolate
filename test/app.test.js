@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {application} from '../app.js';
 import {openStore} from '../store.js';
+import {announcements} from '../public/phrases.js';
 import {createGame} from '../game.js';
 import {FAMILY,EXAMPLE,parseNames} from '../family.js';
 
@@ -116,4 +117,15 @@ test('a lista de nomes aceita vírgulas ou linhas e o exemplo é uma partida vá
   assert.deepEqual(parseNames(' Ana, Bia\nCaio;\n\n'),['Ana','Bia','Caio']);
   assert.deepEqual(parseNames(undefined),[]);
   assert.equal(createGame(EXAMPLE,2).players.length,30);
+});
+
+test('cada frase tem a própria cena, entregue como imagem',async t=>{
+  const app=await application(await setup(t),password,false);
+  const scenes=announcements('Ana',{angels:1,previous:'Bia'}).map(parts=>parts[3]);
+  assert.equal(new Set(scenes).size,36);
+  for(const scene of [...scenes,'anjo','feliz-1','feliz-2','feliz-3','triste-1','triste-2','triste-3']){
+    const image=await request(app,'/img/'+scene+'.webp');
+    assert.equal(image.status,200,scene);
+    assert.equal(image.headers['Content-Type'],'image/webp');
+  }
 });

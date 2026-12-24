@@ -27,17 +27,17 @@ async function preview(){
   const dom=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,element()]));
   dom.arena.clientWidth=390;
   const body=element(),events={},location={hash:''};
-  let now=0,frame,settle;
+  let now=0,frame,settle,fade;
   const window={scrollX:0,scrollY:0,scrollTo(){},addEventListener(k,fn){events[k]=fn}};
   runInNewContext(script,{
     location,document:{body,documentElement:{clientWidth:390,clientHeight:844},getElementById:id=>dom[id],querySelector:element,createElement:element,addEventListener(){}},
     window,
     matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:390,innerHeight:844,
-    Date:{now:()=>now},performance:{now:()=>now},setTimeout:fn=>settle=fn,
+    Date:{now:()=>now},performance:{now:()=>now},setTimeout:(fn,ms)=>{if(ms===22000)fade=fn;else settle=fn},clearTimeout(){},
     requestAnimationFrame:fn=>frame=fn,cancelAnimationFrame(){}
   });
   await tick();
-  return {dom,body,events,location,window,frame:()=>frame(),settle:()=>settle(),
+  return {dom,body,events,location,window,frame:()=>frame(),settle:()=>settle(),fade:()=>fade(),
     get printCount(){return printCount},get now(){return now},set now(time){now=time}};
 }
 
@@ -60,6 +60,9 @@ test('no mesmo aparelho, o botão dá lugar à roda e volta para a próxima pess
   }
   assert.equal(dom.result.hidden,false);
   app.now+=5200;settle();await tick();
+  assert.equal(dom.result.hidden,false,'a mensagem continua depois do giro');
+  dom.closeResult.onclick();
+  assert.equal(dom.result.hidden,true);
   assert.equal(body.classList.watching,false);
   assert.equal(dom.launch.disabled,false);
   assert.equal(dom.out.children.length,1);
@@ -130,6 +133,10 @@ test('no modo com a roleta, a barra de espaço carrega a mola e lança sem troca
   assert.equal(body.classList.focused,true);
   assert.equal(dom.result.hidden,false);
   app.now+=6000;settle();await tick();
+  assert.equal(dom.result.hidden,false);
+  events.keydown(space);
+  assert.equal(dom.result.hidden,true,'apertar a mola fecha a mensagem');
+  events.blur();
   assert.equal(body.classList.focused,false);
   assert.equal(body.classList.watching,true,'a roleta continua na tela para a próxima pessoa');
   assert.equal(dom.springLabel.hidden,true);
@@ -137,4 +144,17 @@ test('no modo com a roleta, a barra de espaço carrega a mola e lança sem troca
   location.hash='';events.hashchange();
   assert.equal(body.classList.watching,false);
   assert.equal(dom.springLabel.hidden,true);
+});
+
+test('a mensagem fecha sozinha depois de um tempo confortável de leitura',async()=>{
+  const app=await preview();
+  const {dom,events,location,frame}=app;
+  const space={code:'Space',preventDefault(){}};
+  location.hash='#roleta';events.hashchange();
+  events.keydown(space);app.now+=200;events.keyup(space);await tick();
+  app.now=20000;frame();
+  assert.equal(dom.result.hidden,false);
+  assert.equal(dom.scenes.children.length,1);
+  app.fade();
+  assert.equal(dom.result.hidden,true);
 });

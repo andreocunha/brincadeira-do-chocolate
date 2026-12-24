@@ -1,6 +1,6 @@
 import {CHARGE_TIMEOUT} from './public/physics.js';
 import {FAMILY} from './family.js';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
 import {randomBytes, timingSafeEqual} from 'node:crypto';
 import {change, settle, visible, HOLD_MS, GameError} from './game.js';
 
@@ -8,6 +8,11 @@ const files = new Map();
 for (const [file, type] of Object.entries({'index.html':'text/html', 'style.css':'text/css',
   'phrases.js':'text/javascript', 'physics.js':'text/javascript', 'materials.js':'text/javascript', 'wheel.js':'text/javascript', 'client.js':'text/javascript', 'decor.js':'text/javascript'})) {
   files.set('/'+file, {type, body: await readFile(new URL('./public/'+file, import.meta.url))});
+}
+// Cenas do cartão de resultado.
+const art = new URL('./public/img/', import.meta.url);
+for (const file of await readdir(art)) {
+  if (file.endsWith('.webp')) files.set('/img/'+file, {type:'image/webp', body: await readFile(new URL(file, art)), cache:'public, max-age=86400'});
 }
 const matches = (a, b) => {
   const x = Buffer.from(a), y = Buffer.from(b);
@@ -90,7 +95,8 @@ export async function application(store, password, secure, clock = Date.now) {
         }
         const asset = files.get(['/','/admin','/admin/'].includes(path) ? '/index.html' : path);
         if (asset) {
-          res.writeHead(200, {'Content-Type':asset.type+'; charset=utf-8'});
+          if (asset.cache) res.setHeader('Cache-Control', asset.cache);
+          res.writeHead(200, {'Content-Type':asset.cache ? asset.type : asset.type+'; charset=utf-8'});
           return res.end(asset.body);
         }
       }

@@ -20,7 +20,7 @@ Cada pessoa contribui com um valor para o pote. A cada giro, a roleta tira algu�
 - 🎯 **Você controla a mola.** Segure o botão para carregar e solte para lançar. A força muda o giro, mas ninguém consegue mirar.
 - 😇 **Anjos.** Quando a bolinha cai num Anjo, a última pessoa eliminada volta para a roda.
 - 📺 **Tudo ao vivo.** TV, computador e celulares mostram o mesmo giro ao mesmo tempo.
-- 🎉 **Frases de saída.** São 36 mensagens, e algumas citam quem apertou o botão.
+- 🎉 **Frases com cenas.** São 36 mensagens, cada uma com a própria ilustração, e algumas citam quem apertou o botão.
 - 🔴 **Botão físico.** Uma plaquinha Bluetooth vira o botão gigante da festa.
 - ✏️ **Edição durante o jogo.** Dá para corrigir nomes, incluir gente, mudar o valor e desfazer um giro.
 
@@ -28,7 +28,7 @@ Cada pessoa contribui com um valor para o pote. A cada giro, a roleta tira algu�
 
 | A roleta na TV | O resultado em destaque |
 | :---: | :---: |
-| <img src="docs/imagens/roleta.jpg" alt="Roleta com os nomes, os contadores e o valor do pote"> | <img src="docs/imagens/resultado.jpg" alt="Câmera aproximada na casa do Anjo, com o nome de quem voltou"> |
+| <img src="docs/imagens/roleta.jpg" alt="Roleta com os nomes, os contadores e o valor do pote"> | <img src="docs/imagens/resultado.jpg" alt="Cartão com a cena e a frase de quem saiu da roleta"> |
 
 <div align="center">
 <img src="docs/imagens/celular.jpg" alt="No celular, o painel do organizador e o botão que carrega a mola" width="560">

@@ -33,12 +33,6 @@ body:before {content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opa
 header,.history,#notice {transition:opacity .45s}
 body.focused:before {opacity:1}
 body.focused :is(header,.history,#notice) {opacity:0}
-#result {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:54%;max-width:90%;width:max-content;display:grid;gap:2px;padding:18px 30px 21px;border-radius:18px;border:2px solid var(--gold);box-shadow:0 14px 40px #1204018c,inset 0 0 24px #ffdf8714;background:linear-gradient(152deg,#184c3e,#031f1b);animation:pop .36s ease-out}
-#result.win {background:linear-gradient(145deg,#991f2b,#520a10)}
-#intro {font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:bold}
-#chosen {color:var(--gold);font-size:clamp(29px,5vh,60px);line-height:1.22;overflow-wrap:anywhere}
-#detail {overflow-wrap:anywhere}
-@keyframes pop {0% {opacity:0;transform:translate(-50%,-46%) scale(.82)}}
 #notice:not(:empty) {margin-top:9px;color:var(--gold);font-size:17px;overflow-wrap:anywhere}
 .history {margin:clamp(14px,2vh,30px) auto 0;max-width:900px}
 h2 {font-size:clamp(25px,3.2vh,38px);letter-spacing:-.03em;gap:10px}
@@ -91,12 +85,9 @@ button.primary:hover:enabled {filter:brightness(1.08)}
   #arena {margin-top:18px}
   .history {margin-top:24px}
   #stats {margin-top:15px}
-  #result {padding:14px 22px;font-size:14px}
-  #chosen {font-size:32px}
   .trim {font-size:15px}
   .trim i {width:44px}
 }
-@media(prefers-reduced-motion:reduce) {* {animation:none!important}}
 #springLabel {position:absolute;bottom:1.8%;left:50%;transform:translateX(-50%);border:1px solid #ffe5a985;border-radius:30px;padding:6px 16px;color:#ffe09e;background:#031910f5;font-size:clamp(13px,1.8vh,18px);max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #springLabel.max {background:#7d0c1df5;color:#fff1cf}
 #family {justify-self:start;padding:0;margin:-8px 0 0;font-weight:normal}
@@ -114,8 +105,6 @@ body.controlling main,body.controlling #wheel {display:none}
 #launch strong {font:bold min(9.8vw,6.1svh,56px) Georgia,serif;letter-spacing:-.035em}
 #launch span {font-size:min(6.8vw,4.4svh,33px);font-variant-numeric:tabular-nums}
 #launch svg {position:absolute;inset:2%;width:96%;height:96%;stroke-width:3.5;transform:rotate(-90deg)}
-#result.landed {top:auto;bottom:1%;transform:translateX(-50%);animation:none;padding:10px 20px}
-#result.above {top:0;bottom:auto}
 @media(max-height:480px) {
   #remote {gap:4svh}
   #remote p {font-size:14px}
@@ -130,19 +119,10 @@ dialog::backdrop {background:#00110dba}
 #testPower {font-variant-numeric:tabular-nums}
 #buttonTest span {color:var(--muted);font-size:14px}
 .announcement {margin:18px auto;display:grid;gap:5px;border:2px solid var(--gold);border-radius:18px;padding:20px 12px}
-.announcement,#result.landed {background:radial-gradient(ellipse at top,#a4222e,#5a0816);box-shadow:inset 0 0 22px #ffcf4730,0 10px 28px #0006}
-.announcement strong,#result.landed #chosen {font-size:clamp(25px,4.4svh,46px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.1}
-.announcement small,#result.landed #intro {text-transform:none;font-size:clamp(17px,2.45svh,25px);letter-spacing:0;font-family:Georgia,serif;font-style:italic;font-weight:normal}
-#result.landed {z-index:2;gap:5px;text-wrap:balance;animation:cheer .4s cubic-bezier(.18,1.5,.45,1)}
-#result.rescue {background:linear-gradient(#145040,#04271d)}
+.announcement {background:radial-gradient(ellipse at top,#a4222e,#5a0816);box-shadow:inset 0 0 22px #ffcf4730,0 10px 28px #0006}
+.announcement strong {font-size:clamp(25px,4.4svh,46px);font-weight:bold;color:var(--gold);overflow-wrap:anywhere;line-height:1.1}
+.announcement small {text-transform:none;font-size:clamp(17px,2.45svh,25px);letter-spacing:0;font-family:Georgia,serif;font-style:italic;font-weight:normal}
 #nextPhrase {width:100%}
-@keyframes cheer {from {opacity:0;transform:translateX(-50%) scale(.76)}}
-@media(max-width:760px){
-  #result.landed {bottom:-6%;padding:10px 14px}
-  #result.above {top:-3%;bottom:auto}
-  #result.landed #chosen {font-size:clamp(23px,6.7vw,36px)}
-  #result.landed #intro {font-size:16px}
-}
 h1 {font-size:clamp(35px,min(6.4vh,5.15vw),80px)}
 @media(max-width:760px) {
   h1 {font-size:clamp(21px,7.1vw,45px)}
@@ -174,7 +154,7 @@ body.watching #stage {padding-bottom:18px}
 body.watching main #stage #arena {width:min(100%,calc(110svh - 74px));max-width:1360px;margin-top:0}
 @media(min-width:761px) {
   body.watching main .tools {position:absolute;top:clamp(20px,4vh,42px);left:auto;right:clamp(60px,9vw,190px);width:auto;margin:0}
-  body.watching #springLabel,body.watching #result.landed {bottom:5%}
+  body.watching #springLabel {bottom:5%}
 }
 @media(max-width:760px) {
   #stats {gap:5px;font-size:clamp(12px,3.5vw,16px)}
@@ -184,3 +164,42 @@ body.watching main #stage #arena {width:min(100%,calc(110svh - 74px));max-width:
   .history {padding-inline:5px}
   body.watching main #stage #arena {width:100%}
 }
+/* Cartão do resultado: foto grande, frase fácil de ler e X para fechar. */
+#result {position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:12px;pointer-events:none}
+#card {position:relative;pointer-events:auto;cursor:pointer;display:grid;justify-items:center;gap:clamp(8px,1.6svh,18px);width:min(100%,clamp(330px,66svh,760px));max-height:96svh;padding:clamp(14px,2.4svh,28px) clamp(14px,2.4svh,28px) clamp(18px,2.8svh,32px);text-align:center;text-wrap:balance;overflow:hidden;border-radius:26px;border:2px solid var(--gold);background:radial-gradient(ellipse at top,#a4222e,#5a0816);box-shadow:inset 0 0 26px #ffcf4730,0 24px 80px #000c;animation:cheer .45s cubic-bezier(.18,1.4,.45,1)}
+#result.rescue #card {background:radial-gradient(ellipse at top,#1d6b56,#04271d)}
+#result.win #card {width:min(100%,clamp(340px,108svh,1240px));background:radial-gradient(ellipse at top,#b3242f,#3f050f)}
+#closeResult {position:absolute;top:12px;right:12px;z-index:2;background:#1a0206cc;border-color:#ffdf9780}
+#scenes {display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2svh,24px);width:100%}
+#scenes figure {margin:0;min-width:0;position:relative}
+#scenes img {display:block;width:min(100%,52svh);aspect-ratio:1;object-fit:cover;margin:auto;border-radius:20px;border:3px solid #ffdf97;box-shadow:0 10px 30px #0008}
+#scenes figcaption {margin-top:8px;font-size:clamp(14px,2.3svh,26px);line-height:1.2;font-weight:bold;color:var(--cream);overflow-wrap:anywhere}
+#words {display:grid;gap:clamp(3px,.8svh,8px);min-width:0;max-width:100%}
+#intro {font:italic clamp(18px,3svh,34px)/1.25 Georgia,serif}
+#chosen {color:var(--gold);font-weight:bold;font-size:clamp(28px,5.4svh,62px);line-height:1.1;overflow-wrap:anywhere}
+#detail {font-size:clamp(17px,2.8svh,32px);line-height:1.3;overflow-wrap:anywhere}
+#timer {position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--gold);opacity:.75;transform-origin:left;animation:countdown 22s linear forwards}
+@keyframes cheer {from {opacity:0;transform:scale(.72)}}
+@keyframes countdown {to {transform:scaleX(0)}}
+/* Na final, quem ganhou aparece maior, ao lado de quem ficou com o chocolate. */
+#result.win figure {flex:1 1 0}
+#result.win .feliz {flex-grow:1.35;animation:champion 1.6s ease-in-out infinite alternate}
+#result.win .triste img {filter:saturate(.72)}
+@keyframes champion {to {transform:translateY(-1.2%) rotate(.8deg)}}
+/* O Anjo flutua entre raios de luz. */
+#result.rescue #scenes:before {content:'';position:absolute;z-index:-1;width:150%;aspect-ratio:1;top:50%;left:50%;translate:-50% -50%;background:repeating-conic-gradient(#ffe9a03d 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:rays 26s linear infinite}
+#result.rescue #scenes {position:relative;isolation:isolate}
+#result.rescue figure {animation:arrive .9s cubic-bezier(.2,1.3,.4,1) backwards,hover 2.6s .9s ease-in-out infinite alternate}
+#result.rescue #scenes img {border:0;border-radius:0;box-shadow:none;object-fit:contain;filter:drop-shadow(0 0 26px #ffe9a0a8)}
+@keyframes rays {to {transform:rotate(1turn)}}
+@keyframes hover {to {transform:translateY(-4%)}}
+@keyframes arrive {from {opacity:0;transform:translateY(-70%) scale(.6)}}
+@media(max-width:760px) {
+  #scenes img {width:min(100%,46svh)}
+  #result.win #scenes {gap:10px}
+}
+@media(min-width:1001px) {
+  body:not(.watching):has(aside:not([hidden])) #result {right:calc(min(360px,33vw) + 44px)}
+}
+#sampleScene {display:block;width:min(100%,38svh);aspect-ratio:1;object-fit:cover;margin:14px auto 0;border-radius:18px;border:2px solid var(--gold)}
+@media(prefers-reduced-motion:reduce) {* {animation:none!important}}

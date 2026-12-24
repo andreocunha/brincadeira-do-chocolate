@@ -34,7 +34,6 @@
     </header>
     <div id="arena">
       <div id="springLabel" hidden></div>
-      <div id="result" hidden aria-live="polite"><small id="intro"></small><strong id="chosen"></strong><span id="detail"></span></div>
     </div>
     <div id="notice" aria-live="polite"></div>
     <section class="history">
@@ -96,9 +95,18 @@
 <dialog id="samples">
   <div class="row"><small id="sampleCount"></small><button class="link" id="dismiss">Fechar</button></div>
   <p id="sampleContext"></p>
+  <img id="sampleScene" alt="">
   <div class="announcement" aria-live="polite"><small id="sampleIntro"></small><strong id="sampleName"></strong><span id="sampleDetail"></span></div>
   <button id="nextPhrase" class="primary">Próxima frase</button>
 </dialog>
+<section id="result" hidden aria-live="polite">
+  <div id="card">
+    <button id="closeResult" class="icon" type="button" title="Fechar" aria-label="Fechar mensagem"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="scenes"></div>
+    <div id="words"><small id="intro"></small><strong id="chosen"></strong><span id="detail"></span></div>
+    <div id="timer"></div>
+  </div>
+</section>
 <section id="remote" hidden aria-label="Controle do sorteio">
   <p id="remoteStatus" aria-live="polite">Segure para carregar a mola</p>
   <button id="launch" type="button" aria-label="Segure para carregar a mola e solte para lançar">

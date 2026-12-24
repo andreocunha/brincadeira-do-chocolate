@@ -15,7 +15,7 @@ let finger=null,holding=0,holdFrame,pressId,remoteError='',releasePower=MIN_FORC
 let lastScreen=null;
 let releasing=false;
 let charging=null,family=[],lastChargeTime=-1;
-let audio, muted=false, lastTick=-1, lastHit=-1, lastResult=0;
+let audio, muted=false, lastTick=-1, lastHit=-1, lastResult=0, lastCard=0;
 const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const reais=cents=>money.format(cents/100);
 let editorBase=null,playerRows=[];
@@ -206,6 +206,7 @@ function holdTick(){
 }
 function startPress(id){
   if(finger!==null||!remoteMode()||$('launch').disabled||!state)return;
+  closeCard();
   remoteError='';
   holding=performance.now();finger=id;pressId=String(Date.now());
   $('launch').classList.add('charging');
@@ -307,11 +308,71 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',cancelInput);
 window.addEventListener('pagehide',cancelInput);
 window.addEventListener('hashchange',showMode);
-function reveal(pre,name,detail,final=false){
-  $('intro').textContent=pre;$('chosen').textContent=name;$('detail').textContent=detail;
-  $('result').classList.toggle('win',final);
-  $('result').hidden=false;
+// O cartão é de cada aparelho: fecha no X, com um toque, no próximo aperto da mola ou sozinho.
+const CARD_DELAY=1500,CARD_MS=22000;
+let cardTimer,cardKey='';
+function closeCard(){
+  clearTimeout(cardTimer);
+  $('result').hidden=true;
 }
+const sceneUrl=scene=>(demo?'public/img/':'/img/')+scene+'.webp';
+function sceneArt(scene,style='',caption=''){
+  const figure=document.createElement('figure'),image=document.createElement('img');
+  figure.className=style;
+  image.alt='';image.src=sceneUrl(scene);
+  figure.append(image);
+  if(caption){
+    const text=document.createElement('figcaption');
+    text.textContent=caption;figure.append(text);
+  }
+  return figure;
+}
+// Na final, dois personagens diferentes: um feliz da vida e outro inconsolável.
+function finalScenes(winner){
+  const pick=[...winner].reduce((sum,letter)=>sum+letter.codePointAt(0),0)%3;
+  return ['feliz-'+(pick+1),'triste-'+((pick+1)%3+1)];
+}
+function reveal([pre,name,detail],figures,style=''){
+  clearTimeout(cardTimer);
+  $('intro').textContent=pre;$('chosen').textContent=name;$('detail').textContent=detail;
+  $('scenes').replaceChildren(...figures);
+  $('result').className=style;
+  $('result').hidden=false;
+  // A última mensagem fica na tela até alguém fechar.
+  $('timer').hidden=style==='win';
+  if(style!=='win')cardTimer=setTimeout(closeCard,CARD_MS);
+}
+function revealWinner(winner,loser){
+  cardKey='fim:'+winner;
+  const [happy,sad]=finalScenes(winner);
+  const figures=[sceneArt(happy,'feliz',winner+' levou o pote!')];
+  if(loser)figures.push(sceneArt(sad,'triste',loser+' ficou com o chocolate'));
+  reveal(['É pra aplaudir de pé!',winner,'Levou o pote de '+reais(state.potCents)+'!'],figures,'win');
+}
+// Na última rodada, quem sobra na roda é quem ganha.
+function outcome({slots,spin,players,out}){
+  const name=slots[spin.slot];
+  const final=name!==null&&players.length-out.length===2;
+  return {name,winner:final?slots.find(other=>other!==null&&other!==name):null};
+}
+const farewell=(from,name)=>phrase(from.eliminations,name,{angels:from.angels,previous:from.last?.lost});
+function showOutcome(from){
+  const {name,winner}=outcome(from);
+  if(name===null)reveal(['Olha o Anjo aí!',from.out.at(-1),'De volta à disputa pelo pote!'],[sceneArt('anjo')],'rescue');
+  else if(winner)revealWinner(winner,name);
+  else{
+    const message=farewell(from,name);
+    reveal(message,[sceneArt(message[3])]);
+  }
+}
+// O destino já é conhecido quando o giro começa, então a cena carrega antes de aparecer.
+function preload(from){
+  if(typeof Image==='undefined')return;
+  const {name,winner}=outcome(from);
+  for(const scene of name===null?['anjo']:winner?finalScenes(winner):[farewell(from,name)[3]])new Image().src=sceneUrl(scene);
+}
+$('closeResult').onclick=closeCard;
+$('card').onclick=closeCard;
 // Mostra a força durante o aperto. Fora disso, só aparece se o giro falhar.
 function springText(pressure,mode){
   const label=$('springLabel');
@@ -324,7 +385,7 @@ function springText(pressure,mode){
 function animate() {
   cancelAnimationFrame(frame);
   if(!state)return;
-  const {slots,spin,out}=state;
+  const {slots,spin}=state;
   const now=Date.now()+offset;
   // Quem segura o botão vê a própria força na hora. As outras telas seguem o servidor.
   const elapsed=finger!==null?performance.now()-holding:charging?now-charging.start:null;
@@ -344,19 +405,13 @@ function animate() {
     return;
   }
   if(now>=spin.end){
-    if(pos?.camera.moving)frame=requestAnimationFrame(animate);
+    const waitCard=reduced.matches?0:CARD_DELAY;
+    if(pos?.camera.moving||now<spin.end+waitCard)frame=requestAnimationFrame(animate);
+    if(now>=spin.end+waitCard&&lastCard!==spin.start){lastCard=spin.start;showOutcome(state)}
     if(lastResult!==spin.start){
       lastResult=spin.start;
-      const name=slots[spin.slot];
-      $('result').classList.add('landed');
-      $('result').classList.remove('above');
-      $('result').classList.toggle('rescue',name===null);
-      if(name===null)reveal('Olha o Anjo aí!',out.at(-1),'De volta à disputa pelo pote!');
-      else reveal(...phrase(state.eliminations,name,{
-        angels:state.angels,previous:state.last?.lost,final:state.players.length-out.length===2
-      }));
       paintRemote();
-      if(name===null)fanfare();
+      if(slots[spin.slot]===null)fanfare();
       else [523,659,784,1046].forEach((f,i)=>sound(f,.62,.1,.12*i));
     }
     return;
@@ -378,6 +433,7 @@ function update(next) {
     charging=next.charge??null;
     lastChargeTime=next.now;
   }
+  if(next.charge&&!(next.spin||next.winner))closeCard();
   if(state && next.revision===state.revision){animate();return}
   if(finger!==null)cancelPress();
   const before=state;
@@ -404,13 +460,19 @@ function update(next) {
   }));
   $('empty').hidden=exits.length>0;
   $('empty').textContent=round?'Ninguém fora do jogo':'Aguardando o primeiro sorteio';
-  $('result').hidden=true;
-  $('result').classList.remove('landed','above','rescue');
+  // O cartão continua depois do giro. Desfazer, recomeçar ou girar de novo o retiram.
+  if(spin){
+    closeCard();
+    preload(state);
+  }else if(before?.spin){
+    if(lastCard!==before.spin.start){lastCard=before.spin.start;showOutcome(before)}
+  }else if(before&&before.round!==round)closeCard();
+  if(!winner&&!spin)cardKey='';
   $('notice').textContent='';
   if(before?.spin&&!spin&&!reduced.matches)$('wheel').animate?.([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'});
   lastHit=-1;
   if(winner) {
-    reveal('É pra aplaudir de pé!',winner,'Levou o pote de '+reais(state.potCents)+'!',true);
+    if(cardKey!=='fim:'+winner)revealWinner(winner,last?.lost);
     fanfare();
   } else if(!spin && players.length<2) $('notice').textContent='Aguardando participantes';
   else if(!spin && last?.returned) $('notice').textContent='✦ O Anjo trouxe '+last.returned+' de volta!';
@@ -511,7 +573,8 @@ if(admin){
     const previous=state.players[1];
     const options=announcements(name,{previous,angels:state.angels});
     sampleIndex%=options.length;
-    const [a,b,c]=options[sampleIndex];
+    const [a,b,c,scene]=options[sampleIndex];
+    $('sampleScene').src=sceneUrl(scene);
     $('sampleContext').textContent=previous?'Exemplo de giro com '+previous+' no botão.':'Exemplo de saída';
     $('sampleCount').textContent='Frase '+(sampleIndex+1)+' de '+options.length;
     $('sampleIntro').textContent=a;$('sampleName').textContent=b;$('sampleDetail').textContent=c;

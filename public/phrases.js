@@ -1,3 +1,4 @@
+// A cena de cada mensagem é public/img/frase-NN.webp, na mesma ordem desta lista.
 // Cada mensagem declara se depende de um Anjo ou da pessoa que acabou de sair.
 const lines=[
   ['Ihhh, fora! Ihhh, fora!', ' está fora!', 'Pode pegar o chocolate!'],
@@ -39,11 +40,11 @@ const lines=[
 ];
 export function announcements(name,{angels=0,previous=null,final=false}={}){
   const person=previous&&previous!==name&&previous.trim().toLowerCase()!=='anjo';
-  return lines.filter(([, , ,kind])=>{
+  return lines.map((line,i)=>[...line.slice(0,3),line[3],'frase-'+String(i+1).padStart(2,'0')]).filter(([, , ,kind])=>{
     if(kind==='angel')return angels>0&&!final;
     if(kind==='player')return person&&!final;
     return true;
-  }).map(([intro,suffix,detail])=>[intro.replace('{quem}',()=>previous),name+suffix,detail]);
+  }).map(([intro,suffix,detail, ,scene])=>[intro.replace('{quem}',()=>previous),name+suffix,detail,scene]);
 }
 export function phrase(index,name,context){
   const choices=announcements(name,context);

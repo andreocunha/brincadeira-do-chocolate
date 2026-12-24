@@ -32,6 +32,12 @@ Para jogar, use **Jogar com a roleta na tela** ou **Jogar só com o botão** e m
 - Quando sai uma pessoa, ela entra em **Já saíram** e ganha um chocolate. Quando sai um Anjo, o último eliminado volta à roleta e um Anjo é consumido. O Anjo também entra em **Já saíram**, com o nome de quem ele trouxe de volta. Se ninguém estiver fora, o Anjo não pode sair. Caso restem duas pessoas e ainda existam Anjos, o próximo giro traz alguém de volta. Com só dois inscritos desde o início, os Anjos ficam desativados. A última pessoa leva o pote.
 - Quem saiu aperta o botão no giro seguinte. Algumas frases citam essa pessoa. No primeiro giro, depois de um Anjo ou se a pessoa tiver sido excluída, a frase é genérica. A mensagem de saída só sugere a volta por um Anjo quando ainda há um na roda.
 
+## Mensagens
+
+Depois de cada giro, um cartão mostra a frase com uma cena que combina com ela. Ele fecha sozinho após 22 segundos, quando alguém começa a apertar a mola ou com um toque no **X**. O X vale só para aquele aparelho. O cartão de quem ganhou fica na tela até ser fechado e mostra também quem saiu por último.
+
+As cenas ficam em `public/img/`. O arquivo `frase-01.webp` é da primeira frase de `public/phrases.js`, e assim por diante.
+
 ## Editar durante o jogo
 
 1. Volte ao painel usando Voltar ou Esc. Altere **Por pessoa (R$)** para ajustar o pote. O padrão é R$ 10,00. O total considera todas as pessoas inscritas, inclusive quem já saiu. Cada participante contribui uma única vez. Anjos não entram na conta.
