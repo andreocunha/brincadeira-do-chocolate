@@ -21,7 +21,7 @@ services:
         fromDatabase:
           name: roleta-do-chocolate-db
           property: connectionString
-      # O Render cria uma senha aleatória. Troque em Environment, com pelo menos 12 caracteres.
+      # O Render cria uma senha aleatória. Troque em Environment, com pelo menos 8 caracteres.
       - key: ADMIN_PASSWORD
         generateValue: true
       - key: FAMILY_NAMES

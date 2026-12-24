@@ -73,7 +73,7 @@ O arquivo e a variável definem a lista de uma partida nova. Se já houver uma p
 
 1. Clique no botão acima ou, no Render, use **New → Blueprint** e escolha este repositório. O [`render.yaml`](render.yaml) cria o site e um banco PostgreSQL gratuito, já conectados.
 2. Em `FAMILY_NAMES`, cole até 60 nomes separados por vírgula. Se preferir, edite a lista depois, no painel.
-3. Quando o deploy terminar, abra o serviço no Render e entre em **Environment**. Troque `ADMIN_PASSWORD`, que vem com um valor aleatório, por uma senha sua com pelo menos 12 caracteres e salve com um novo deploy.
+3. Quando o deploy terminar, abra o serviço no Render e entre em **Environment**. Troque `ADMIN_PASSWORD`, que vem com um valor aleatório, por uma senha sua com pelo menos 8 caracteres e salve com um novo deploy.
 4. Abra a URL do serviço com `/admin` no fim, faça um giro de teste e toque em **Recomeçar**. Para os convidados, envie só o link público.
 
 > [!TIP]

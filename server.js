@@ -5,8 +5,10 @@ import { application } from './app.js';
 import { openStore } from './store.js';
 const { PORT = 2512, DATABASE_URL, ADMIN_PASSWORD, RENDER, NODE_ENV } = process.env;
 const production = !!RENDER || NODE_ENV === 'production';
-if (production && (!DATABASE_URL?.match(/^postgres(ql)?:\/\//) || !(ADMIN_PASSWORD?.trim().length >= 12)))
-  throw new Error('Configure DATABASE_URL e ADMIN_PASSWORD com pelo menos 12 caracteres.');
+if (production && !DATABASE_URL?.match(/^postgres(ql)?:\/\//))
+  throw new Error('Configure DATABASE_URL com a URL do banco PostgreSQL.');
+if (production && !(ADMIN_PASSWORD?.trim().length >= 8))
+  throw new Error('Configure ADMIN_PASSWORD com pelo menos 8 caracteres.');
 const lan = !production && process.argv.includes('--rede');
 const password = ADMIN_PASSWORD || randomBytes(12).toString('base64url');
 const store = await openStore(DATABASE_URL);
