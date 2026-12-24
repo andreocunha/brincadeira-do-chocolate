@@ -1,17 +1,28 @@
+databases:
+  - name: roleta-do-chocolate-db
+    plan: free
+    region: oregon
+    # Só o serviço abaixo acessa o banco, pela rede interna do Render.
+    ipAllowList: []
+
 services:
   - type: web
     name: roleta-do-chocolate
     runtime: node
     plan: free
+    region: oregon
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: 24.14.0
-      - key: ADMIN_PASSWORD
-        sync: false
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: roleta-do-chocolate-db
+          property: connectionString
+      # O Render cria uma senha aleatória. Troque em Environment, com pelo menos 12 caracteres.
+      - key: ADMIN_PASSWORD
+        generateValue: true
       - key: FAMILY_NAMES
         sync: false

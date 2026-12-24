@@ -71,20 +71,16 @@ O arquivo e a variável definem a lista de uma partida nova. Se já houver uma p
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/andreocunha/brincadeira-do-chocolate)
 
-1. Crie um banco PostgreSQL, por exemplo no [Neon](https://neon.com), e copie a URL de conexão com SSL. A tabela é criada automaticamente.
-2. Clique no botão acima ou, no Render, use **New → Blueprint** e escolha este repositório. O [`render.yaml`](render.yaml) já traz a configuração.
-3. Preencha as variáveis:
-
-   | Variável | Obrigatória | Valor |
-   | --- | :---: | --- |
-   | `DATABASE_URL` | Sim | URL do banco, começando com `postgresql://` |
-   | `ADMIN_PASSWORD` | Sim | Senha do organizador, com pelo menos 12 caracteres |
-   | `FAMILY_NAMES` | Não | Até 60 nomes separados por vírgula |
-
+1. Clique no botão acima ou, no Render, use **New → Blueprint** e escolha este repositório. O [`render.yaml`](render.yaml) cria o site e um banco PostgreSQL gratuito, já conectados.
+2. Em `FAMILY_NAMES`, cole até 60 nomes separados por vírgula. Se preferir, edite a lista depois, no painel.
+3. Quando o deploy terminar, abra o serviço no Render e entre em **Environment**. Troque `ADMIN_PASSWORD`, que vem com um valor aleatório, por uma senha sua com pelo menos 12 caracteres e salve com um novo deploy.
 4. Abra a URL do serviço com `/admin` no fim, faça um giro de teste e toque em **Recomeçar**. Para os convidados, envie só o link público.
 
 > [!TIP]
 > O plano gratuito do Render suspende o serviço após 15 minutos sem acesso. Abra o painel alguns minutos antes da festa.
+
+> [!IMPORTANT]
+> O banco gratuito do Render [expira 30 dias após a criação](https://render.com/docs/free), e cada workspace pode ter só um. Para guardar a partida por mais tempo, use outro PostgreSQL: troque o bloco `fromDatabase` de `DATABASE_URL` por `sync: false` e informe a URL do seu banco.
 
 > [!NOTE]
 > Quem tiver o link público vê os nomes e os resultados da partida.
