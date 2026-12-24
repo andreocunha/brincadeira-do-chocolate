@@ -25,7 +25,7 @@ Para jogar, use **Jogar com a roleta na tela** ou **Jogar só com o botão** e m
 
 ## Como jogar
 
-- **/** mostra a roleta, os contadores e quem já saiu, em ordem. O som é opcional em cada aparelho. Para ouvir, toque no alto-falante. A animação respeita a preferência de redução de movimento do dispositivo.
+- **/** mostra a roleta, os contadores e quem já saiu, em ordem. O som vem ligado, mas o navegador só o libera depois do primeiro toque, clique ou tecla em cada aparelho. Na TV, clique uma vez na página antes de começar. Para silenciar, toque no alto-falante. A animação respeita a preferência de redução de movimento do dispositivo.
 - **/admin** permite um único login ativo. Entrar em outro navegador invalida a sessão anterior. Após 12 horas ou reinício do servidor, basta entrar de novo. O progresso continua salvo.
 - A primeira abertura traz a lista da família (`FAMILY_NAMES` ou `familia.txt`, ou os nomes de exemplo) e 2 Anjos. Para restaurar essa lista antes de começar, toque em **Usar lista da família** e **Salvar alterações**. Use nomes únicos, com até 32 caracteres. Se houver homônimos, diferencie pelo sobrenome. Os nomes extensos podem ser abreviados na roda. Para boa leitura em grupos grandes, use apelidos curtos.
 - É possível digitar várias linhas com a palavra **Anjo**. Elas são somadas ao contador ao salvar. Use o contador ou as linhas para evitar contar em dobro. Muitos Anjos são agrupados visualmente e mantêm o peso total no sorteio.

@@ -15,7 +15,7 @@ let finger=null,holding=0,holdFrame,pressId,remoteError='',releasePower=MIN_FORC
 let lastScreen=null;
 let releasing=false;
 let charging=null,family=[],lastChargeTime=-1;
-let audio, muted=true, lastTick=-1, lastHit=-1, lastResult=0;
+let audio, muted=false, lastTick=-1, lastHit=-1, lastResult=0;
 const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const reais=cents=>money.format(cents/100);
 let editorBase=null,playerRows=[];
@@ -109,7 +109,8 @@ function saveRoster(e){
 }
 
 function sound(frequency, length, volume, start=0, end=frequency) {
-  if(!audio||muted)return;
+  // Com o áudio bloqueado, os sons se acumulariam e tocariam todos juntos depois.
+  if(audio?.state!=='running'||muted)return;
   const t=audio.currentTime+start;
   const osc=audio.createOscillator(),gain=audio.createGain();
   osc.frequency.setValueAtTime(frequency,t);
@@ -119,13 +120,30 @@ function sound(frequency, length, volume, start=0, end=frequency) {
   gain.gain.exponentialRampToValueAtTime(.0001,t+length);
   osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+length);
 }
+const audible=()=>!muted&&audio?.state==='running';
+function paintSound(){
+  const on=audible();
+  $('mute').querySelector('use').setAttribute('href',on?'#sound':'#silent');
+  $('mute').ariaLabel=$('mute').title=on?'Desativar som':'Ativar som';
+}
+// O som já vem ligado, mas o navegador só o libera depois de um toque, clique ou tecla.
+async function unlockSound(){
+  if(muted||audio?.state==='running'||!window.AudioContext)return;
+  if(!audio){
+    audio=new AudioContext();
+    audio.onstatechange=paintSound;
+  }
+  await audio.resume().catch(()=>{});
+}
+for(const gesture of ['pointerdown','pointerup','click','keydown'])
+  document.addEventListener(gesture,e=>{if(!$('mute').contains(e.target))unlockSound()},true);
 $('mute').onclick=async()=>{
-  audio??=new AudioContext();
-  await audio.resume();muted=!muted;
-  $('mute').querySelector('use').setAttribute('href',muted?'#silent':'#sound');
-  $('mute').ariaLabel=$('mute').title=muted?'Ativar som':'Desativar som';
+  muted=audible();
+  await unlockSound();
+  paintSound();
   sound(660,.22,.09);
 };
+unlockSound();
 // Dois jeitos de sortear: 'roleta' mostra a roda e usa a barra de espaço ou o botão Bluetooth.
 // 'controle' mostra só o botão, para o celular de quem organiza.
 function remoteMode(){
