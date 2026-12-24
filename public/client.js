@@ -1,7 +1,7 @@
 import {compression, forceAt, MIN_FORCE, CHARGE_TIMEOUT} from './physics.js';
 import {phrase,announcements} from './phrases.js';
 import {background} from './decor.js';
-import {createWheel} from './wheel.js';
+import {SHARP_MS,createWheel} from './wheel.js';
 
 const $ = id=>document.getElementById(id);
 const panel=document.querySelector('aside');
@@ -310,7 +310,7 @@ window.addEventListener('pagehide',cancelInput);
 window.addEventListener('hashchange',showMode);
 // O cartão é de cada aparelho: fecha no X, com um toque, no próximo aperto da mola ou sozinho.
 // Quem organiza precisa do botão de volta logo. A tela da roleta segue o tempo do público.
-const CARD_DELAY=1500,CARD_MS=22000,ADMIN_CARD_MS=8000;
+const CARD_DELAY=1800,CARD_MS=22000,ADMIN_CARD_MS=8000;
 const cardTime=()=>logged&&remoteMode()!=='roleta'?ADMIN_CARD_MS:CARD_MS;
 let cardTimer,cardKey='';
 function closeCard(){
@@ -318,10 +318,11 @@ function closeCard(){
   $('result').hidden=true;
 }
 const sceneUrl=scene=>(demo?'public/img/':'/img/')+scene+'.webp';
+const loaded=new Map();
 function sceneArt(scene,style='',caption=''){
-  const figure=document.createElement('figure'),image=document.createElement('img');
+  const figure=document.createElement('figure'),image=loaded.get(scene)??document.createElement('img');
   figure.className=style;
-  image.alt='';image.src=sceneUrl(scene);
+  image.alt='';if(!loaded.has(scene))image.src=sceneUrl(scene);
   figure.append(image);
   if(caption){
     const text=document.createElement('figcaption');
@@ -373,7 +374,13 @@ function showOutcome(from){
 function preload(from){
   if(typeof Image==='undefined')return;
   const {name,winner}=outcome(from);
-  for(const scene of name===null?['anjo']:winner?finalScenes(winner):[farewell(from,name)[3]])new Image().src=sceneUrl(scene);
+  loaded.clear();
+  for(const scene of name===null?['anjo']:winner?finalScenes(winner):[farewell(from,name)[3]]){
+    const image=new Image();
+    image.src=sceneUrl(scene);loaded.set(scene,image);
+    // Já deixa a imagem pronta para a tela, para o cartão abrir sem engasgo.
+    image.decode?.().catch(()=>{});
+  }
 }
 $('closeResult').onclick=closeCard;
 $('card').onclick=closeCard;
@@ -386,8 +393,9 @@ function springText(pressure,mode){
   label.classList.toggle('max',pressure===100);
   label.textContent=pressure===null?problem:pressure===100?'Força máxima! Pode soltar':'Força da mola · '+pressure+'%';
 }
+let sharpen;
 function animate() {
-  cancelAnimationFrame(frame);
+  cancelAnimationFrame(frame);clearTimeout(sharpen);
   if(!state)return;
   const {slots,spin}=state;
   const now=Date.now()+offset;
@@ -411,6 +419,7 @@ function animate() {
   if(now>=spin.end){
     const waitCard=reduced.matches?0:CARD_DELAY;
     if(pos?.camera.moving||now<spin.end+waitCard)frame=requestAnimationFrame(animate);
+    else if(!reduced.matches&&now<spin.end+SHARP_MS)sharpen=setTimeout(animate,spin.end+SHARP_MS-now);
     if(now>=spin.end+waitCard&&lastCard!==spin.start){lastCard=spin.start;showOutcome(state)}
     if(lastResult!==spin.start){
       lastResult=spin.start;

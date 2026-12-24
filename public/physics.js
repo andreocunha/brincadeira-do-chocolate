@@ -66,7 +66,12 @@ function ending(strength,roll){
 
 // A mola transfere energia à esfera. Com arrasto proporcional à velocidade,
 // a esfera abandona a parede quando a velocidade angular cai até o limiar.
+let known=null;
 export function flight(power,seed){
+  if(known?.power!==power||known.seed!==seed)known={power,seed,path:trace(power,seed)};
+  return known.path;
+}
+function trace(power,seed){
   const strength=compression(power),roll=dice(seed);
   const extension=205+strength*68;
   const velocity=(5.6+7.6*strength)*roll(.975,1.025);

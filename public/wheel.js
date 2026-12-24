@@ -57,6 +57,14 @@ const art=(name,build)=>cache[name]??=build();
 const pearlArt=()=>art('pearl',()=>orb(pearlShade,320));
 const rubyArt=()=>art('ruby',()=>orb(gemShade([88,2,14],[226,18,40]),256));
 const goldArt=()=>art('gold',()=>orb(metalShade(GOLD),128));
+const glowArt=()=>art('glow',()=>{
+  const layer=document.createElement('canvas');layer.width=layer.height=96;
+  halo(layer.getContext('2d'),48,48,48,['#fffbe0','#ffd05c80','#ff9e0000']);return layer;
+});
+const shadowArt=()=>art('shadow',()=>{
+  const layer=document.createElement('canvas');layer.width=layer.height=512;
+  halo(layer.getContext('2d'),256,256,256,['#000d','#000d','#000c','#000000a0','#00000030','#0000']);return layer;
+});
 const bulbArt=()=>art('bulb',()=>orb(bulbShade,64));
 function stamp(c,image,x,y,r){c.drawImage(image,x-r,y-r,2*r,2*r)}
 function random(seed){return ()=>(seed=seed*16807%2147483647)/2147483647}
@@ -207,7 +215,7 @@ function cylinder(c,r,y,depth,k,colors){
 function cabinet(c,k,v){
   // Sombra da mesa no ambiente.
   c.save();c.translate(14,104*v);c.scale(1,k);
-  halo(c,0,0,590,['#000d','#000d','#000c','#000000a0','#00000030','#0000']);c.restore();
+  stamp(c,shadowArt(),0,0,590);c.restore();
   cylinder(c,479,0,83*v,k,['#120502','#1d0904']);
   cylinder(c,478,10*v,50*v,k,woodSide);
   c.lineWidth=1;
@@ -286,20 +294,29 @@ function tree(c,k,v) {
 }
 
 // Lançador tangente à pista. Tudo é desenhado no eixo do tubo, com reflexos pela normal real.
-const BARREL=[172,352], COIL=16.8, WIRE=2.8, TURNS=8, FINE=52;
-function launcher(c,k,v,press,front,yaw) {
-  const theta=.24+yaw,dx=cos(theta),dz=sin(theta);
-  const project=(u,h=0,l=0)=>[dx*u-dz*(422+l),k*(dz*u+dx*(422+l))-v*(18+.18*u+h)];
-  const sx=dx,sy=k*dz-.18*v,L=Math.hypot(sx,sy),q=dz*v+.18*k,size=Math.hypot(L,q);
+const BARREL=[172,352], COIL=16.8, WIRE=2.8, TURNS=8;
+function railPoint(k,v,yaw){
+  const dx=cos(.24+yaw),dz=sin(.24+yaw);
+  return (u,h=0,l=0)=>[dx*u-dz*(422+l),k*(dz*u+dx*(422+l))-v*(18+.18*u+h)];
+}
+// Posição do tubo na tela: origem, inclinação e comprimento aparente.
+function tubePose(k,v,yaw){
+  const dx=cos(.24+yaw),dz=sin(.24+yaw),sx=dx,sy=k*dz-.18*v;
+  return {dx,dz,sx,sy,L:Math.hypot(sx,sy),origin:railPoint(k,v,yaw)(0),angle:Math.atan2(sy,sx),flip:dz*v+.18*k<0};
+}
+// `quick` desenha no eixo do próprio tubo e com menos tons, para o zoom.
+function launcher(c,k,v,press,front,yaw,quick=false) {
+  const FINE=quick?28:52,SHADES=quick?7:18;
+  const {dx,dz,sx,sy,L,origin,angle}=tubePose(k,v,yaw),q=dz*v+.18*k,size=Math.hypot(L,q);
   const ux=sx/L,uy=sy/L,tilt=q/size,flat=L/size;
   // Brilho de uma normal dada no eixo local (a ao longo do tubo, p para baixo, d para a câmera).
   const shine=(a,p,d)=>screenMirror(a*ux-p*uy,a*uy+p*ux,d,k,v);
   const offset=(h,l)=>{const x=-dz*l,y=k*dx*l-v*h;return [x*ux+y*uy,-x*uy+y*ux]};
   const skin=(r,y,ramp,gain=1,hollow=1)=>{
     const g=c.createLinearGradient(0,y-r,0,y+r);
-    for(let i=0;i<=18;i++){
-      const p=i/9-1,d=Math.sqrt(Math.max(0,1-p*p));
-      g.addColorStop(i/18,tone(ramp,gain*shine(-tilt*d*hollow,p*hollow,flat*d)));
+    for(let i=0;i<=SHADES;i++){
+      const p=2*i/SHADES-1,d=Math.sqrt(Math.max(0,1-p*p));
+      g.addColorStop(i/SHADES,tone(ramp,gain*shine(-tilt*d*hollow,p*hollow,flat*d)));
     }
     return g;
   };
@@ -317,15 +334,16 @@ function launcher(c,k,v,press,front,yaw) {
       c.lineWidth=.8;c.strokeStyle=tone(ramp,.85);c.stroke();
     }
   }
-  const face=225+68*press,origin=project(0);
-  c.save();c.translate(...origin);c.rotate(Math.atan2(uy,ux));
+  const face=225+68*press;
+  c.save();
+  if(!quick){c.translate(...origin);c.rotate(angle)}
   const knob=face+190;
   const handle=()=>{
     tube(BARREL[1],knob-16,5,STEEL,{cap:false});
     tube(knob-30,knob-19,9,GOLD);tube(knob-21,knob-13,12.5,GOLD);
   };
   const handleEnd=()=>{
-    c.save();c.translate(knob*L,0);c.rotate(-Math.atan2(uy,ux));
+    c.save();c.translate(knob*L,0);c.rotate(-angle);
     stamp(c,rubyArt(),0,0,25);c.restore();
   };
   if(!front){
@@ -352,9 +370,9 @@ function launcher(c,k,v,press,front,yaw) {
     // Mola de aço: extremidades fechadas e passo variável no meio.
     const start=face+7,end=BARREL[1]-1,closed=6,pitch=(end-start-2*closed)/(TURNS-2);
     const along=t=>start+(t<1?t*closed:t>TURNS-1?end-start-(TURNS-t)*closed:closed+(t-1)*pitch);
-    const point=t=>{
-      const w=t*tau;return [along(t)*L-tilt*COIL*sin(w),COIL*cos(w)];
-    };
+    const path=Array.from({length:TURNS*FINE+1},(_,i)=>{
+      const t=i/FINE,w=t*tau;return [along(t)*L-tilt*COIL*sin(w),COIL*cos(w)];
+    });
     // Brilho e lado iluminado do fio em cada ponto da volta.
     const raw=Array.from({length:FINE},(_,j)=>{
       const w=(j+.5)/FINE*tau,slope=pitch/(tau*COIL);
@@ -378,18 +396,19 @@ function launcher(c,k,v,press,front,yaw) {
       }
       c.lineCap='round';c.beginPath();
       for(const j of spans)for(let n=0;n<TURNS;n++){
-        const p=point(n+j/FINE),r=point(n+(j+1)/FINE);c.moveTo(...p);c.lineTo(...r);
+        const p=path[n*FINE+j],r=path[n*FINE+j+1];c.moveTo(...p);c.lineTo(...r);
       }
       c.lineWidth=2*WIRE+1.3;c.strokeStyle=visible?'#05080bd9':'#04060899';c.stroke();
       // Corpo, meia-luz e filete de brilho deslocados na direção da luz.
-      for(const [size,shift,gain,lift] of [[1.75,.12,.7,.1],[1.05,.34,1.05,.14],[.42,.52,1.2,.32]])for(const j of spans){
-        const [glow,nx,ny]=wire[j],ox=nx*WIRE*shift,oy=ny*WIRE*shift;
-        c.beginPath();
-        for(let i=0;i<TURNS;i++){
-          const p=point(i+j/FINE),r=point(i+(j+1)/FINE);
-          c.moveTo(p[0]+ox,p[1]+oy);c.lineTo(r[0]+ox,r[1]+oy);
-        }
-        c.lineWidth=WIRE*size;c.strokeStyle=tone(STEEL,(visible?1:.6)*(gain*glow+lift));c.stroke();
+      for(const [size,shift,gain,lift] of [[1.75,.12,.7,.1],[1.05,.34,1.05,.14],[.42,.52,1.2,.32]]){
+        c.lineWidth=WIRE*size;
+        byTone(c,spans,j=>(visible?1:.6)*(gain*wire[j][0]+lift),j=>{
+          const ox=wire[j][1]*WIRE*shift,oy=wire[j][2]*WIRE*shift;
+          for(let i=0;i<TURNS;i++){
+            const p=path[i*FINE+j],r=path[i*FINE+j+1];
+            c.moveTo(p[0]+ox,p[1]+oy);c.lineTo(r[0]+ox,r[1]+oy);
+          }
+        },level=>{c.strokeStyle=tone(STEEL,level);c.stroke()},quick?9:TONES);
       }
     };
     coil(false);
@@ -421,20 +440,31 @@ function launcher(c,k,v,press,front,yaw) {
     else{collar(BARREL[1]+4);collar(BARREL[0])}
   }
   c.restore();
-  return project;
+}
+
+// Junta em um só traço as partes de mesmo tom. Muitos traços pequenos pesam em celulares simples.
+const TONES=28;
+function byTone(c,items,level,trace,paint,tones=TONES){
+  const groups=new Map();
+  for(const item of items){
+    const key=Math.round(clamp(level(item))*tones);
+    if(groups.has(key))groups.get(key).push(item);else groups.set(key,[item]);
+  }
+  for(const [key,group] of groups){c.beginPath();group.forEach(trace);paint(key/tones)}
 }
 
 // Divisórias verticais das casas. O brilho muda conforme cada uma passa pela luz.
-function fret(c,a,k,v){
-  const dx=sin(a),dz=-cos(a),h=9*v,p=(r,up=0)=>[r*dx,r*dz*k-up];
-  const side=dx<0?-1:1;
-  c.beginPath();c.moveTo(...p(354));c.lineTo(...p(397));
-  c.lineWidth=7;c.strokeStyle='#0000006b';c.stroke();
-  c.beginPath();c.moveTo(...p(354));c.lineTo(...p(397));c.lineTo(...p(397,h));c.lineTo(...p(354,h));c.closePath();
-  c.fillStyle=tone(GOLD,.12+.75*mirror(-side*dz,.15,side*dx,k,v));c.fill();
-  c.beginPath();c.moveTo(...p(353.5,h));c.lineTo(...p(397,h));
-  c.lineWidth=3.6;c.strokeStyle='#6d3c0c';c.stroke();
-  c.lineWidth=2.3;c.strokeStyle=tone(GOLD,.6+.4*mirror(.35*dx,.93,.35*dz,k,v));c.stroke();
+function frets(c,angles,k,v){
+  const h=9*v,all=angles.map(a=>[sin(a),-cos(a)]);
+  const line=(r1,r2,up)=>([dx,dz])=>{c.moveTo(r1*dx,r1*dz*k-up);c.lineTo(r2*dx,r2*dz*k-up)};
+  const stroke=(width,color)=>{c.lineWidth=width;c.strokeStyle=color;c.stroke()};
+  c.beginPath();all.forEach(line(354,397,0));stroke(7,'#0000006b');
+  byTone(c,all,([dx,dz])=>{const side=dx<0?-1:1;return .12+.75*mirror(-side*dz,.15,side*dx,k,v)},([dx,dz])=>{
+    c.moveTo(354*dx,354*dz*k);c.lineTo(397*dx,397*dz*k);c.lineTo(397*dx,397*dz*k-h);c.lineTo(354*dx,354*dz*k-h);c.closePath();
+  },level=>{c.fillStyle=tone(GOLD,level);c.fill()});
+  const top=line(353.5,397,h);
+  c.beginPath();all.forEach(top);stroke(3.6,'#6d3c0c');
+  byTone(c,all,([dx,dz])=>.6+.4*mirror(.35*dx,.93,.35*dz,k,v),top,level=>stroke(2.3,tone(GOLD,level)));
 }
 
 function texture(width,paint) {
@@ -478,6 +508,8 @@ function printNames(c,slots) {
 
 const initialView={yaw:0,zoom:1,x:0,y:0,k:.768,moving:false};
 export const FOCUS_MS=1750;
+// A nitidez total volta só depois da entrada do cartão, para as duas coisas não disputarem o celular.
+export const SHARP_MS=2500;
 export function viewPose(spin,count,now,charge=0,reduced=false) {
   const p=motion(spin,count,now,charge);
   const pose={...p,r:374+(p.r-337)*48/57,camera:initialView};
@@ -504,7 +536,22 @@ export function viewPose(spin,count,now,charge=0,reduced=false) {
 // A tela ocupa a página inteira para que a aproximação nunca seja cortada pela moldura.
 // A posição e a escala continuam definidas pelo espaço reservado em `arena`.
 export function createWheel(canvas,arena) {
-  let previous='',plate=null,still=null,lastArt=0,lastWidth='';
+  let previous='',plate=null,still=null,lastArt=0,lastWidth='',layers={},layout='';
+  const sprites={};
+  // Guarda uma peça parada do tamanho exato da tela. `area` está nas unidades da roda.
+  const keep=(name,key,[x1,y1,x2,y2],{scale,ox,oy},paint)=>{
+    const saved=layers[name];
+    if(saved?.key===key)return saved;
+    const x=Math.max(0,Math.floor(ox+x1*scale)),y=Math.max(0,Math.floor(oy+y1*scale));
+    const w=Math.max(1,Math.min(canvas.width,Math.ceil(ox+x2*scale))-x),h=Math.max(1,Math.min(canvas.height,Math.ceil(oy+y2*scale))-y);
+    const image=saved?.image??document.createElement('canvas');
+    if(image.width!==w||image.height!==h){image.width=w;image.height=h}
+    const c=image.getContext('2d');
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
+    c.setTransform(scale,0,0,scale,ox-x,oy-y);
+    paint(c);
+    return layers[name]={key,image,x,y};
+  };
   return (slots,spin,now,charge=0,reduced=false)=>{
     const span=arena.clientWidth;
     if(!span)return;
@@ -514,41 +561,80 @@ export function createWheel(canvas,arena) {
     const tall=Math.ceil(Math.max(page.clientHeight,Math.min(arena.closest('main').offsetHeight,originY+span)));
     // Limita a memória em telas muito grandes.
     const density=Math.min(devicePixelRatio||1,3,Math.sqrt(9e6/(wide*tall)));
-    const width=Math.round(wide*density),height=Math.round(tall*density);
-    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     const css=wide+'x'+tall;
     if(css!==lastWidth){canvas.style.width=wide+'px';canvas.style.height=tall+'px';lastWidth=css}
     const detail=Math.round(Math.max(1400,Math.min(3000,span*density*2)));
     const key=JSON.stringify(slots);
-    if(detail!==lastArt){still=texture(detail,fixture);previous=''}
+    if(detail!==lastArt){still=texture(detail,fixture);previous='';layout=''}
     if(key!==previous){
       plate=texture(detail,g=>{disk(g,slots);printNames(g,slots)});
       previous=key;
     }
     lastArt=detail;
     const pos=viewPose(spin,slots.length,now,charge,reduced);
+    // Com a câmera em movimento, menos pontos por quadro.
+    const light=spin&&!reduced&&now>=spin.end&&now<spin.end+SHARP_MS;
+    const sharp=light?Math.min(density,2):density;
+    const width=Math.round(wide*sharp),height=Math.round(tall*sharp);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
     const {r,z,compression:press,rail,camera}=pos;
     const {k,yaw,zoom}=camera;
     const angle=pos.angle+yaw,ball=pos.ball+yaw;
-    const c=canvas.getContext('2d'),scale=span/1000*density;
+    const c=canvas.getContext('2d'),scale=span/1000*sharp;
+    const place={scale,ox:Math.round(originX*sharp),oy:Math.round(originY*sharp)};
+    // Com a câmera parada, só o disco, as divisórias e a esfera mudam.
+    const fixed=camera===initialView;
+    const fit=[width,height,scale,place.ox,place.oy].join();
+    if(fixed&&fit!==layout){layers={};layout=fit}
+    const inView=([x1,y1,x2,y2])=>{
+      const size=scale*zoom,x=place.ox+camera.x*scale,y=place.oy+camera.y*scale;
+      return x+x2*size>0&&y+y2*size>0&&x+x1*size<width&&y+y1*size<height;
+    };
+    // No zoom, o lançador é uma imagem que acompanha a câmera e se atualiza a cada poucos quadros.
+    const follow=(front,push,area)=>{
+      if(!inView(area))return;
+      const pose=tubePose(k,v,yaw),name=front?'frente':'fundo',size=Math.min(scale*zoom,3);
+      let sprite=sprites[name];
+      if(!sprite||sprite.spin!==spin.start||sprite.flip!==pose.flip||++sprite.age>=6){
+        const image=sprite?.image??document.createElement('canvas');
+        const w=Math.ceil(570*2.4*scale),h=Math.ceil(200*2.4*scale);
+        if(image.width!==w||image.height!==h){image.width=w;image.height=h}
+        const g=image.getContext('2d');
+        g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+        g.setTransform(size,0,0,size,40*size,100*size);
+        launcher(g,k,v,push,front,yaw,true);
+        // As duas metades se renovam em quadros alternados.
+        sprite=sprites[name]={image,size,L:pose.L,flip:pose.flip,spin:spin.start,age:sprite?.spin===spin.start&&sprite.flip===pose.flip?0:front?3:0};
+      }
+      c.save();c.translate(...pose.origin);c.rotate(pose.angle);c.scale(pose.L/sprite.L/sprite.size,1/sprite.size);
+      c.drawImage(sprite.image,-40*sprite.size,-100*sprite.size);c.restore();
+    };
+    const piece=(name,key,area,paint)=>{
+      if(!inView(area))return;
+      if(!fixed)return paint(c);
+      const {image,x,y}=keep(name,key,area,place,paint);
+      c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(image,x,y);c.restore();
+    };
     c.setTransform(1,0,0,1,0,0);
     c.clearRect(0,0,width,height);
-    c.setTransform(scale,0,0,scale,originX*density,originY*density);
+    c.setTransform(scale,0,0,scale,place.ox,place.oy);
     const v=Math.sqrt(1-k*k);
     const side=sin(ball),depth=-cos(ball);
     c.save();
     c.translate(camera.x,camera.y);
     c.scale(zoom,zoom);
-    cabinet(c,k,v);
+    piece('base',0,[-620,-420,620,620],g=>cabinet(g,k,v));
     c.save();c.scale(1,k);c.rotate(yaw);
     c.save();c.rotate(pos.angle);c.drawImage(plate,-500,-500,1000,1000);c.restore();
-    c.drawImage(still,-500,-500,1000,1000);
+    piece('aro',0,[-500,-390,500,390],g=>{
+      g.save();if(fixed)g.scale(1,k);g.drawImage(still,-500,-500,1000,1000);g.restore();
+    });
     if(spin&&!reduced&&now<spin.end){
       // As luzes do aro correm enquanto a roda gira.
       const beat=Math.floor(now/90);
       for(let i=0;i<60;i++)if((i-beat)%4===0){
         const a=i*tau/60;
-        halo(c,461.5*sin(a),-461.5*cos(a),25,['#fffbe0','#ffd05c80','#ff9e0000']);
+        stamp(c,glowArt(),461.5*sin(a),-461.5*cos(a),25);
       }
     }
     if(spin && now>=spin.end-820){
@@ -561,9 +647,16 @@ export function createWheel(canvas,arena) {
     }
     c.restore();
     const step=tau/slots.length;
-    for(let j=0;j<slots.length;j++)fret(c,angle+step*j,k,v);
-    c.save();c.scale(.92,.92);tree(c,k,v);c.restore();
-    const project=launcher(c,k,v,press,false,yaw);
+    const edges=slots.map((_,j)=>angle+step*j);
+    frets(c,edges,k,v);
+    piece('arvore',0,[-125,-200,125,125],g=>{g.save();g.scale(.92,.92);tree(g,k,v);g.restore()});
+    // A mola para de ser refeita quando a vibração já não aparece.
+    const push=Math.round(press*400)/400;
+    const ends=[[40,-60],[40,60],[500,-60],[500,60]].map(([u,l])=>railPoint(k,v,yaw)(u,0,l));
+    const tube=fixed?[-80,60,500,560]:[Math.min(...ends.map(p=>p[0]))-45,Math.min(...ends.map(p=>p[1]))-45,Math.max(...ends.map(p=>p[0]))+45,Math.max(...ends.map(p=>p[1]))+45];
+    if(camera.moving)follow(false,push,tube);
+    else piece('mola',push,tube,g=>launcher(g,k,v,push,false,yaw));
+    const project=railPoint(k,v,yaw);
     const radius=Math.min(18,Math.max(12,870/(slots.length||1)));
     const [x,y]=rail>0?project(rail):[r*side,k*r*depth-v*radius];
     if(spin&&rail===0&&r>408&&!reduced){
@@ -577,11 +670,12 @@ export function createWheel(canvas,arena) {
     }
     pearl(c,x,y,radius,z);
     // A divisória que está na frente da esfera cobre a base dela.
-    if(rail===0&&r<400&&z<6)for(let j=0;j<slots.length;j++){
-      const a=angle+step*j;
-      if(Math.cos(a-ball)>Math.cos(step*1.1)&&-cos(a)>depth+.01)fret(c,a,k,v);
+    if(rail===0&&r<400&&z<6){
+      const front=edges.filter(a=>cos(a-ball)>cos(step*1.1)&&-cos(a)>depth+.01);
+      if(front.length)frets(c,front,k,v);
     }
-    launcher(c,k,v,press,true,yaw);
+    if(camera.moving)follow(true,push,tube);
+    else piece('vidro',push,tube,g=>launcher(g,k,v,push,true,yaw));
     c.restore();
     return pos;
   };
