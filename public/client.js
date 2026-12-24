@@ -120,6 +120,8 @@ function sound(frequency, length, volume, start=0, end=frequency) {
   gain.gain.exponentialRampToValueAtTime(.0001,t+length);
   osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+length);
 }
+// Festa para quem ganha o pote e para quem volta com um Anjo.
+const fanfare=()=>[523,784,1046,1318,1568].forEach((f,i)=>sound(f,.9,.09,i*.16));
 const audible=()=>!muted&&audio?.state==='running';
 function paintSound(){
   const on=audible();
@@ -354,7 +356,8 @@ function animate() {
         angels:state.angels,previous:state.last?.lost,final:state.players.length-out.length===2
       }));
       paintRemote();
-      [523,659,784,1046].forEach((f,i)=>sound(f,.62,.1,.12*i));
+      if(name===null)fanfare();
+      else [523,659,784,1046].forEach((f,i)=>sound(f,.62,.1,.12*i));
     }
     return;
   }
@@ -408,7 +411,7 @@ function update(next) {
   lastHit=-1;
   if(winner) {
     reveal('É pra aplaudir de pé!',winner,'Levou o pote de '+reais(state.potCents)+'!',true);
-    [523,784,1046,1318,1568].forEach((f,i)=>sound(f,.9,.09,i*.16));
+    fanfare();
   } else if(!spin && players.length<2) $('notice').textContent='Aguardando participantes';
   else if(!spin && last?.returned) $('notice').textContent='✦ O Anjo trouxe '+last.returned+' de volta!';
   if(admin){
